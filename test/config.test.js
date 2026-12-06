@@ -1,4 +1,4 @@
-const { ValidationError, validateConfigBrowsers, validateConfigResolutions, validateWaitForPageRender } = require('./../commands/utils/validate');
+const { ValidationError, validateConfigBrowsers, validateConfigResolutions, validateWaitForPageRender, validateGlobals } = require('./../commands/utils/validate');
 
 describe('validate config', () => {
 	describe('validate waitForPageRender', () => {
@@ -14,6 +14,34 @@ describe('validate config', () => {
 			const log = jest.spyOn(console, 'log').mockImplementation(() => {});
 			expect(validateWaitForPageRender(config).waitForPageRender).toBe(expected);
 			log.mockRestore();
+		});
+	});
+
+	describe('validate globals', () => {
+		test.each([
+			[undefined],
+			[{}],
+			[{ theme: 'brandBlue' }],
+			[{ theme: 'dark', locale: 'en-GB', density: 2, rtl: false }],
+			[{ backgrounds: { value: 'dark', grid: false } }],
+			[{ 'my.global-name_1': 'x' }],
+		])('accepts %j', (globals) => {
+			expect(() => validateGlobals(globals)).not.toThrow();
+		});
+
+		test.each([
+			['a string', 'dark'],
+			['an array', ['dark']],
+			['null', null],
+			['a name with a space', { 'my theme': 'dark' }],
+			['a name with a semicolon', { 'theme;x': 'dark' }],
+			['a null value', { theme: null }],
+			['an array value', { theme: ['dark'] }],
+			['a string over 200 characters', { theme: 'x'.repeat(201) }],
+			['two levels of nesting', { backgrounds: { value: { deep: 1 } } }],
+			['more than 20 entries', Object.fromEntries(Array.from({ length: 21 }, (_, i) => [`g${i}`, 'x']))],
+		])('rejects %s', (_label, globals) => {
+			expect(() => validateGlobals(globals)).toThrow(ValidationError);
 		});
 	});
 

@@ -298,6 +298,10 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         useGlobals: useGlobals,
         backgroundTheme: backgroundTheme
     };
+    // Storybook globals for every story of the build; the key is left out when the config has none
+    if (storybookConfig.globals && Object.keys(storybookConfig.globals).length > 0) {
+        renderConfig.globals = storybookConfig.globals;
+    }
     if (screenshotNames) {
         renderConfig.screenshotNames = screenshotNames;
     }

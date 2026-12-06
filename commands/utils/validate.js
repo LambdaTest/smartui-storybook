@@ -163,6 +163,7 @@ function validateConfig(configFile) {
             console.log('[smartui] Error: No resolutions or customViewports found in config file');
             process.exit(constants.ERROR_CATCHALL);
         }
+        validateGlobals(storybookConfig.globals);
     } catch (error) {
         console.log(`[smartui] Error: Invalid config, ${error.message}`);
         process.exit(constants.ERROR_CATCHALL);
@@ -179,6 +180,40 @@ function validateConfig(configFile) {
     validateWaitForPageRender(storybookConfig);
 
     return storybookConfig
+}
+
+const MAX_GLOBALS = 20;
+const GLOBAL_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+
+function isGlobalPrimitive(value) {
+    if (typeof value === 'string') return value.length <= 200;
+    if (typeof value === 'number') return Number.isFinite(value);
+    return typeof value === 'boolean';
+}
+
+// globals are Storybook globals applied to every story of the build (a theme, a locale, a background).
+// A wrong value would silently render the wrong theme, so an invalid one stops the build.
+function validateGlobals(globals) {
+    if (globals === undefined) return;
+    if (globals === null || typeof globals !== 'object' || Array.isArray(globals)) {
+        throw new ValidationError('globals must be an object, for example { "theme": "dark" }');
+    }
+    const names = Object.keys(globals);
+    if (names.length > MAX_GLOBALS) {
+        throw new ValidationError(`globals can have at most ${MAX_GLOBALS} entries`);
+    }
+    for (const name of names) {
+        if (!GLOBAL_NAME.test(name)) {
+            throw new ValidationError(`invalid globals name "${name}"; use letters, digits, "_", "-" or "."`);
+        }
+        const value = globals[name];
+        if (isGlobalPrimitive(value)) continue;
+        // one level of nesting covers globals such as backgrounds: { value: "dark", grid: false }
+        const nested = value !== null && typeof value === 'object' && !Array.isArray(value);
+        if (!nested || Object.keys(value).length > MAX_GLOBALS || !Object.entries(value).every(([key, inner]) => GLOBAL_NAME.test(key) && isGlobalPrimitive(inner))) {
+            throw new ValidationError(`invalid globals value for "${name}"; use a string (max 200 characters), number, boolean, or an object of those`);
+        }
+    }
 }
 
 // waitForPageRender caps how long the renderer waits for one story to render; 0 leaves the renderer's default
@@ -394,6 +429,7 @@ module.exports = {
     validateConfigBrowsers,
     validateConfigResolutions,
     validateWaitForPageRender,
+    validateGlobals,
     validateCustomViewPorts,
     validateTunnel,
     pickCredentials,

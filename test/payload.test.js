@@ -82,6 +82,14 @@ describe('render payload', () => {
 		expect(payload.storybookConfig.waitForPageRender).toBe(90000);
 	});
 
+	test('globals from the config are sent, and the key is absent without them', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const withGlobals = buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: { theme: 'brandBlue', backgrounds: { value: 'dark' } } } });
+		expect(withGlobals.storybookConfig.globals).toEqual({ theme: 'brandBlue', backgrounds: { value: 'dark' } });
+		expect(Object.keys(buildRenderPayload({ ...args, storybookConfig: baseConfig }).storybookConfig)).not.toContain('globals');
+		expect(Object.keys(buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: {} } }).storybookConfig)).not.toContain('globals');
+	});
+
 	test('url payload has an empty source, screenshotNames and an auto tunnel', () => {
 		const payload = buildRenderPayload({
 			storybookConfig: baseConfig,
