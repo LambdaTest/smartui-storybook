@@ -69,6 +69,19 @@ describe('render payload', () => {
 		expect(Object.keys(payload.storybookConfig)).not.toContain('screenshotNames');
 	});
 
+	test('waitForPageRender from the config is sent to the renderer', () => {
+		const payload = buildRenderPayload({
+			storybookConfig: { ...baseConfig, waitForPageRender: 90000 },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(payload.storybookConfig.waitForPageRender).toBe(90000);
+	});
+
 	test('url payload has an empty source, screenshotNames and an auto tunnel', () => {
 		const payload = buildRenderPayload({
 			storybookConfig: baseConfig,

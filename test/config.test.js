@@ -1,6 +1,22 @@
-const { ValidationError, validateConfigBrowsers, validateConfigResolutions } = require('./../commands/utils/validate');
+const { ValidationError, validateConfigBrowsers, validateConfigResolutions, validateWaitForPageRender } = require('./../commands/utils/validate');
 
 describe('validate config', () => {
+	describe('validate waitForPageRender', () => {
+		test.each([
+			[{}, 0],
+			[{ waitForPageRender: 90000 }, 90000],
+			[{ waitForPageRender: 300000 }, 300000],
+			[{ waitForPageRender: 0 }, 0],
+			[{ waitForPageRender: -5 }, 0],
+			[{ waitForPageRender: 300001 }, 0],
+			[{ waitForPageRender: '90000' }, 0],
+		])('%j -> %d', (config, expected) => {
+			const log = jest.spyOn(console, 'log').mockImplementation(() => {});
+			expect(validateWaitForPageRender(config).waitForPageRender).toBe(expected);
+			log.mockRestore();
+		});
+	});
+
 	describe('validate config browsers', () => {
 		test('should throw a ValidationError for invalid browser', () => {
 			expect(() => validateConfigBrowsers(['msedge'])).toThrow(ValidationError);

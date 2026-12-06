@@ -176,8 +176,21 @@ function validateConfig(configFile) {
         console.log('[smartui] If you do not wish to include waitForTimeout parameter, remove it from the config file.');
         storybookConfig.waitForTimeout = 0;
     }
+    validateWaitForPageRender(storybookConfig);
 
     return storybookConfig
+}
+
+// waitForPageRender caps how long the renderer waits for one story to render; 0 leaves the renderer's default
+function validateWaitForPageRender(storybookConfig) {
+    if (!Object.hasOwn(storybookConfig, 'waitForPageRender')) {
+        storybookConfig.waitForPageRender = 0;
+    } else if (typeof storybookConfig.waitForPageRender !== 'number' || storybookConfig.waitForPageRender <= 0 || storybookConfig.waitForPageRender > 300000) {
+        console.log('[smartui] Warning: Invalid config, value of waitForPageRender must be > 0 and <= 300000');
+        console.log('[smartui] If you do not wish to include waitForPageRender parameter, remove it from the config file.');
+        storybookConfig.waitForPageRender = 0;
+    }
+    return storybookConfig;
 }
 
 function validateTunnel(configFile) {
@@ -380,6 +393,7 @@ module.exports = {
     validateConfig,
     validateConfigBrowsers,
     validateConfigResolutions,
+    validateWaitForPageRender,
     validateCustomViewPorts,
     validateTunnel,
     pickCredentials,

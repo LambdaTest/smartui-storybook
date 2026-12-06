@@ -291,6 +291,7 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         resolutions: resolutions,
         storyIds: storyIds,
         waitForTimeout: storybookConfig.waitForTimeout,
+        waitForPageRender: storybookConfig.waitForPageRender,
         customViewports: storybookConfig.customViewports,
         useOnlyCustomViewports: storybookConfig.useOnlyCustomViewports,
         lazyLoadedStories: lazyLoadedStories,
