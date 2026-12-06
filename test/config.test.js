@@ -10,6 +10,7 @@ describe('validate config', () => {
 			[{ waitForPageRender: -5 }, 0],
 			[{ waitForPageRender: 300001 }, 0],
 			[{ waitForPageRender: '90000' }, 0],
+			[{ waitForPageRender: 2500.5 }, 0],
 		])('%j -> %d', (config, expected) => {
 			const log = jest.spyOn(console, 'log').mockImplementation(() => {});
 			expect(validateWaitForPageRender(config).waitForPageRender).toBe(expected);
@@ -20,6 +21,7 @@ describe('validate config', () => {
 	describe('validate globals', () => {
 		test.each([
 			[undefined],
+			[null],
 			[{}],
 			[{ theme: 'brandBlue' }],
 			[{ theme: 'dark', locale: 'en-GB', density: 2, rtl: false }],
@@ -32,7 +34,6 @@ describe('validate config', () => {
 		test.each([
 			['a string', 'dark'],
 			['an array', ['dark']],
-			['null', null],
 			['a name with a space', { 'my theme': 'dark' }],
 			['a name with a semicolon', { 'theme;x': 'dark' }],
 			['a null value', { theme: null }],

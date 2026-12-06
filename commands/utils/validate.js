@@ -194,8 +194,9 @@ function isGlobalPrimitive(value) {
 // globals are Storybook globals applied to every story of the build (a theme, a locale, a background).
 // A wrong value would silently render the wrong theme, so an invalid one stops the build.
 function validateGlobals(globals) {
-    if (globals === undefined) return;
-    if (globals === null || typeof globals !== 'object' || Array.isArray(globals)) {
+    // null is treated as not set, so a config that already carries an empty key keeps working
+    if (globals === undefined || globals === null) return;
+    if (typeof globals !== 'object' || Array.isArray(globals)) {
         throw new ValidationError('globals must be an object, for example { "theme": "dark" }');
     }
     const names = Object.keys(globals);
@@ -220,8 +221,8 @@ function validateGlobals(globals) {
 function validateWaitForPageRender(storybookConfig) {
     if (!Object.hasOwn(storybookConfig, 'waitForPageRender')) {
         storybookConfig.waitForPageRender = 0;
-    } else if (typeof storybookConfig.waitForPageRender !== 'number' || storybookConfig.waitForPageRender <= 0 || storybookConfig.waitForPageRender > 300000) {
-        console.log('[smartui] Warning: Invalid config, value of waitForPageRender must be > 0 and <= 300000');
+    } else if (!Number.isInteger(storybookConfig.waitForPageRender) || storybookConfig.waitForPageRender <= 0 || storybookConfig.waitForPageRender > 300000) {
+        console.log('[smartui] Warning: Invalid config, value of waitForPageRender must be a whole number > 0 and <= 300000');
         console.log('[smartui] If you do not wish to include waitForPageRender parameter, remove it from the config file.');
         storybookConfig.waitForPageRender = 0;
     }

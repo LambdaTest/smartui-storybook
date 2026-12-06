@@ -274,7 +274,7 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
     }
     // With custom globals and no backgroundTheme the light background is not forced: on Storybook 9+ it would be
     // painted over the background of the theme the globals select
-    const hasCustomGlobals = !!storybookConfig.globals && Object.keys(storybookConfig.globals).length > 0;
+    const hasCustomGlobals = !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
     if (hasCustomGlobals && storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true) {
         useGlobals = false;
     }
@@ -305,7 +305,7 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         backgroundTheme: backgroundTheme
     };
     // Storybook globals for every story of the build; the key is left out when the config has none
-    if (storybookConfig.globals && Object.keys(storybookConfig.globals).length > 0) {
+    if (hasCustomGlobals) {
         renderConfig.globals = storybookConfig.globals;
     }
     if (screenshotNames) {
