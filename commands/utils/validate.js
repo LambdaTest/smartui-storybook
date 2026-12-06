@@ -183,10 +183,12 @@ function validateConfig(configFile) {
 }
 
 const MAX_GLOBALS = 20;
-const GLOBAL_NAME = /^[A-Za-z0-9_.-]{1,64}$/;
+const GLOBAL_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+// globals travel in the story URL, where Storybook accepts only these characters in a plain value
+const GLOBAL_TEXT = /^[A-Za-z0-9 _-]{1,200}$/;
 
 function isGlobalPrimitive(value) {
-    if (typeof value === 'string') return value.length <= 200;
+    if (typeof value === 'string') return GLOBAL_TEXT.test(value);
     if (typeof value === 'number') return Number.isFinite(value);
     return typeof value === 'boolean';
 }
@@ -205,14 +207,14 @@ function validateGlobals(globals) {
     }
     for (const name of names) {
         if (!GLOBAL_NAME.test(name)) {
-            throw new ValidationError(`invalid globals name "${name}"; use letters, digits, "_", "-" or "."`);
+            throw new ValidationError(`invalid globals name "${name}"; use letters, digits, "_" or "-"`);
         }
         const value = globals[name];
         if (isGlobalPrimitive(value)) continue;
         // one level of nesting covers globals such as backgrounds: { value: "dark", grid: false }
         const nested = value !== null && typeof value === 'object' && !Array.isArray(value);
         if (!nested || Object.keys(value).length > MAX_GLOBALS || !Object.entries(value).every(([key, inner]) => GLOBAL_NAME.test(key) && isGlobalPrimitive(inner))) {
-            throw new ValidationError(`invalid globals value for "${name}"; use a string (max 200 characters), number, boolean, or an object of those`);
+            throw new ValidationError(`invalid globals value for "${name}"; use text of letters, digits, spaces, "_" or "-" (max 200 characters), a number, a boolean, or an object of those`);
         }
     }
 }

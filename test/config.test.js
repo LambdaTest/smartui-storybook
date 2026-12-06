@@ -26,7 +26,7 @@ describe('validate config', () => {
 			[{ theme: 'brandBlue' }],
 			[{ theme: 'dark', locale: 'en-GB', density: 2, rtl: false }],
 			[{ backgrounds: { value: 'dark', grid: false } }],
-			[{ 'my.global-name_1': 'x' }],
+			[{ 'my-global_name1': 'Dark Mode' }],
 		])('accepts %j', (globals) => {
 			expect(() => validateGlobals(globals)).not.toThrow();
 		});
@@ -36,6 +36,10 @@ describe('validate config', () => {
 			['an array', ['dark']],
 			['a name with a space', { 'my theme': 'dark' }],
 			['a name with a semicolon', { 'theme;x': 'dark' }],
+			['a name with a dot', { 'backgrounds.value': 'dark' }],
+			['text with a dot', { locale: 'en.US' }],
+			['text with url characters', { theme: 'a&id=x' }],
+			['empty text', { theme: '' }],
 			['a null value', { theme: null }],
 			['an array value', { theme: ['dark'] }],
 			['a string over 200 characters', { theme: 'x'.repeat(201) }],
