@@ -193,8 +193,7 @@ function isGlobalPrimitive(value) {
     return typeof value === 'boolean';
 }
 
-// globals are Storybook globals applied to every story of the build (a theme, a locale, a background).
-// A wrong value would silently render the wrong theme, so an invalid one stops the build.
+// a wrong globals value would silently render the wrong theme, so an invalid one stops the build
 function validateGlobals(globals) {
     // null is treated as not set, so a config that already carries an empty key keeps working
     if (globals === undefined || globals === null) return;
