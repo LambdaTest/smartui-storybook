@@ -69,6 +69,38 @@ describe('render payload', () => {
 		expect(Object.keys(payload.storybookConfig)).not.toContain('screenshotNames');
 	});
 
+	test('waitForPageRender from the config is sent to the renderer', () => {
+		const payload = buildRenderPayload({
+			storybookConfig: { ...baseConfig, waitForPageRender: 90000 },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(payload.storybookConfig.waitForPageRender).toBe(90000);
+	});
+
+	test('globals from the config are sent, and the key is absent without them', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const withGlobals = buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: { theme: 'brandBlue', backgrounds: { value: 'dark' } } } });
+		expect(withGlobals.storybookConfig.globals).toEqual({ theme: 'brandBlue', backgrounds: { value: 'dark' } });
+		expect(Object.keys(buildRenderPayload({ ...args, storybookConfig: baseConfig }).storybookConfig)).not.toContain('globals');
+		expect(Object.keys(buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: {} } }).storybookConfig)).not.toContain('globals');
+	});
+
+	test('custom globals without backgroundTheme do not force the light background', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const config = (extra) => buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, ...extra } }).storybookConfig;
+		expect(config({}).useGlobals).toBe(true);
+		expect(config({ globals: { theme: 'brand' } }).useGlobals).toBe(false);
+		expect(config({ globals: {} }).useGlobals).toBe(true);
+		// an explicit backgroundTheme or useGlobals is still honoured next to custom globals
+		expect(config({ globals: { theme: 'brand' }, backgroundTheme: 'dark' })).toMatchObject({ useGlobals: true, backgroundTheme: 'dark' });
+		expect(config({ globals: { theme: 'brand' }, useGlobals: true })).toMatchObject({ useGlobals: true, backgroundTheme: 'light' });
+	});
+
 	test('url payload has an empty source, screenshotNames and an auto tunnel', () => {
 		const payload = buildRenderPayload({
 			storybookConfig: baseConfig,

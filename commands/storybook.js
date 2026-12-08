@@ -272,6 +272,11 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         useGlobals = true;
         backgroundTheme = 'light';
     }
+    // with custom globals and no backgroundTheme, a forced light background would paint over the theme's own (Storybook 9+)
+    const hasCustomGlobals = !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
+    if (hasCustomGlobals && storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true) {
+        useGlobals = false;
+    }
 
     let browsers = []
     let resolutions = []
@@ -291,12 +296,17 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         resolutions: resolutions,
         storyIds: storyIds,
         waitForTimeout: storybookConfig.waitForTimeout,
+        waitForPageRender: storybookConfig.waitForPageRender,
         customViewports: storybookConfig.customViewports,
         useOnlyCustomViewports: storybookConfig.useOnlyCustomViewports,
         lazyLoadedStories: lazyLoadedStories,
         useGlobals: useGlobals,
         backgroundTheme: backgroundTheme
     };
+    // Storybook globals for every story of the build; the key is left out when the config has none
+    if (hasCustomGlobals) {
+        renderConfig.globals = storybookConfig.globals;
+    }
     if (screenshotNames) {
         renderConfig.screenshotNames = screenshotNames;
     }

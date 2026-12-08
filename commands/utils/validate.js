@@ -163,6 +163,7 @@ function validateConfig(configFile) {
             console.log('[smartui] Error: No resolutions or customViewports found in config file');
             process.exit(constants.ERROR_CATCHALL);
         }
+        validateGlobals(storybookConfig.globals);
     } catch (error) {
         console.log(`[smartui] Error: Invalid config, ${error.message}`);
         process.exit(constants.ERROR_CATCHALL);
@@ -176,8 +177,57 @@ function validateConfig(configFile) {
         console.log('[smartui] If you do not wish to include waitForTimeout parameter, remove it from the config file.');
         storybookConfig.waitForTimeout = 0;
     }
+    validateWaitForPageRender(storybookConfig);
 
     return storybookConfig
+}
+
+const MAX_GLOBALS = 20;
+const GLOBAL_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+// globals travel in the story URL, where Storybook accepts only these characters in a plain value
+const GLOBAL_TEXT = /^[A-Za-z0-9 _-]{1,200}$/;
+
+function isGlobalPrimitive(value) {
+    if (typeof value === 'string') return GLOBAL_TEXT.test(value);
+    if (typeof value === 'number') return Number.isFinite(value);
+    return typeof value === 'boolean';
+}
+
+// a wrong globals value would silently render the wrong theme, so an invalid one stops the build
+function validateGlobals(globals) {
+    // null is treated as not set, so a config that already carries an empty key keeps working
+    if (globals === undefined || globals === null) return;
+    if (typeof globals !== 'object' || Array.isArray(globals)) {
+        throw new ValidationError('globals must be an object, for example { "theme": "dark" }');
+    }
+    const names = Object.keys(globals);
+    if (names.length > MAX_GLOBALS) {
+        throw new ValidationError(`globals can have at most ${MAX_GLOBALS} entries`);
+    }
+    for (const name of names) {
+        if (!GLOBAL_NAME.test(name)) {
+            throw new ValidationError(`invalid globals name "${name}"; use letters, digits, "_" or "-"`);
+        }
+        const value = globals[name];
+        if (isGlobalPrimitive(value)) continue;
+        // one level of nesting covers globals such as backgrounds: { value: "dark", grid: false }
+        const nested = value !== null && typeof value === 'object' && !Array.isArray(value);
+        if (!nested || Object.keys(value).length > MAX_GLOBALS || !Object.entries(value).every(([key, inner]) => GLOBAL_NAME.test(key) && isGlobalPrimitive(inner))) {
+            throw new ValidationError(`invalid globals value for "${name}"; use text of letters, digits, spaces, "_" or "-" (max 200 characters), a number, a boolean, or an object of those`);
+        }
+    }
+}
+
+// waitForPageRender caps how long the renderer waits for one story to render; 0 leaves the renderer's default
+function validateWaitForPageRender(storybookConfig) {
+    if (!Object.hasOwn(storybookConfig, 'waitForPageRender')) {
+        storybookConfig.waitForPageRender = 0;
+    } else if (!Number.isInteger(storybookConfig.waitForPageRender) || storybookConfig.waitForPageRender <= 0 || storybookConfig.waitForPageRender > 300000) {
+        console.log('[smartui] Warning: Invalid config, value of waitForPageRender must be a whole number > 0 and <= 300000');
+        console.log('[smartui] If you do not wish to include waitForPageRender parameter, remove it from the config file.');
+        storybookConfig.waitForPageRender = 0;
+    }
+    return storybookConfig;
 }
 
 function validateTunnel(configFile) {
@@ -380,6 +430,8 @@ module.exports = {
     validateConfig,
     validateConfigBrowsers,
     validateConfigResolutions,
+    validateWaitForPageRender,
+    validateGlobals,
     validateCustomViewPorts,
     validateTunnel,
     pickCredentials,
