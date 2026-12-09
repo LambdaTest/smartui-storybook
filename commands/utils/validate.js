@@ -197,9 +197,17 @@ function isGlobalPrimitive(value) {
 function validateGlobals(globals) {
     // null is treated as not set, so a config that already carries an empty key keeps working
     if (globals === undefined || globals === null) return;
-    if (typeof globals !== 'object' || Array.isArray(globals)) {
+    if (Array.isArray(globals)) {
+        resolveGlobalsList(globals);
+        return;
+    }
+    if (typeof globals !== 'object') {
         throw new ValidationError('globals must be an object, for example { "theme": "dark" }');
     }
+    validateGlobalsSet(globals);
+}
+
+function validateGlobalsSet(globals) {
     const names = Object.keys(globals);
     if (names.length > MAX_GLOBALS) {
         throw new ValidationError(`globals can have at most ${MAX_GLOBALS} entries`);
@@ -216,6 +224,66 @@ function validateGlobals(globals) {
             throw new ValidationError(`invalid globals value for "${name}"; use text of letters, digits, spaces, "_" or "-" (max 200 characters), a number, a boolean, or an object of those`);
         }
     }
+}
+
+const MAX_GLOBALS_ENTRIES = 10;
+const GLOBALS_AFFIX_MAX_LENGTH = 60;
+const GLOBALS_AFFIX = /^[A-Za-z0-9 _\-\[\]()=,.+:#@]{0,60}$/;
+
+function generatedGlobalsSuffix(globals) {
+    const pairs = [];
+    for (const [name, value] of Object.entries(globals)) {
+        if (value !== null && typeof value === 'object') {
+            for (const [key, inner] of Object.entries(value)) pairs.push(`${name}.${key}=${inner}`);
+        } else {
+            pairs.push(`${name}=${value}`);
+        }
+    }
+    return ` [${pairs.join(', ')}]`;
+}
+
+// a globals list captures every story once per entry: prefix and suffix name the screenshots, every other key is a global
+function resolveGlobalsList(list) {
+    if (list.length > MAX_GLOBALS_ENTRIES) {
+        throw new ValidationError(`globals can list at most ${MAX_GLOBALS_ENTRIES} entries`);
+    }
+    const entries = [];
+    const seen = new Map();
+    list.forEach((entry, index) => {
+        const label = `globals entry ${index + 1}`;
+        if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+            throw new ValidationError(`${label} must be an object, for example { "suffix": " [dark]", "theme": "dark" }`);
+        }
+        const { prefix: rawPrefix, suffix: rawSuffix, ...globals } = entry;
+        const affixes = {};
+        for (const [key, raw] of [['prefix', rawPrefix], ['suffix', rawSuffix]]) {
+            const value = raw === undefined || raw === null ? '' : raw;
+            if (typeof value !== 'string' || !GLOBALS_AFFIX.test(value)) {
+                throw new ValidationError(`${label}: invalid ${key}; use up to ${GLOBALS_AFFIX_MAX_LENGTH} letters, digits, spaces or [ ] ( ) _ - = , . + : # @`);
+            }
+            affixes[key] = value;
+        }
+        try {
+            validateGlobalsSet(globals);
+        } catch (error) {
+            throw new ValidationError(`${label}: ${error.message}`);
+        }
+        let { prefix, suffix } = affixes;
+        // an entry that names nothing still needs its own screenshot name, so one is made from its globals
+        if (prefix === '' && suffix === '' && Object.keys(globals).length > 0) {
+            suffix = generatedGlobalsSuffix(globals);
+            if (suffix.length > GLOBALS_AFFIX_MAX_LENGTH) {
+                throw new ValidationError(`${label}: the suffix generated from its globals is longer than ${GLOBALS_AFFIX_MAX_LENGTH} characters; set "suffix" for this entry`);
+            }
+        }
+        const name = `${prefix}\u0000${suffix}`;
+        if (seen.has(name)) {
+            throw new ValidationError(`globals entries ${seen.get(name)} and ${index + 1} give the same screenshot name; set a different "prefix" or "suffix" on one of them`);
+        }
+        seen.set(name, index + 1);
+        entries.push({ prefix, suffix, globals });
+    });
+    return entries;
 }
 
 // waitForPageRender caps how long the renderer waits for one story to render; 0 leaves the renderer's default
@@ -432,6 +500,7 @@ module.exports = {
     validateConfigResolutions,
     validateWaitForPageRender,
     validateGlobals,
+    resolveGlobalsList,
     validateCustomViewPorts,
     validateTunnel,
     pickCredentials,

@@ -101,6 +101,79 @@ describe('render payload', () => {
 		expect(config({ globals: { theme: 'brand' }, useGlobals: true })).toMatchObject({ useGlobals: true, backgroundTheme: 'light' });
 	});
 
+	test('a globals object gives the same payload as before the list form existed', () => {
+		const payload = buildRenderPayload({
+			storybookConfig: { ...baseConfig, globals: { theme: 'pic' } },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(payload).toEqual({
+			downloadURL: 'org-1/2/static-builds/abc.zip',
+			uploadId: 'abc',
+			projectToken: 'token-123',
+			storybookConfig: {
+				browsers: ['chrome', 'firefox'],
+				resolutions: [{ width: 1920, height: 1080 }, { width: 1280, height: 0 }],
+				storyIds: ['a--b'],
+				waitForTimeout: 0,
+				customViewports: [],
+				useOnlyCustomViewports: undefined,
+				lazyLoadedStories: [],
+				useGlobals: false,
+				backgroundTheme: 'light',
+				globals: { theme: 'pic' },
+			},
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(Object.keys(payload.storybookConfig)).toEqual(['browsers', 'resolutions', 'storyIds', 'waitForTimeout', 'waitForPageRender', 'customViewports', 'useOnlyCustomViewports', 'lazyLoadedStories', 'useGlobals', 'backgroundTheme', 'globals']);
+	});
+
+	test('no globals and an empty globals list send neither globals nor globalsList', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const plain = buildRenderPayload({ ...args, storybookConfig: baseConfig });
+		expect(Object.keys(plain.storybookConfig)).toEqual(['browsers', 'resolutions', 'storyIds', 'waitForTimeout', 'waitForPageRender', 'customViewports', 'useOnlyCustomViewports', 'lazyLoadedStories', 'useGlobals', 'backgroundTheme']);
+		expect(buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: [] } })).toEqual(plain);
+	});
+
+	test('a globals list is sent as globalsList, with no globals key and the default background at the top level', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const list = [{}, { suffix: ' [pic]', theme: 'pic' }, { theme: 'pic', backgrounds: { value: 'dark' } }];
+		const config = buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: list } }).storybookConfig;
+		expect(Object.keys(config)).not.toContain('globals');
+		expect(config).toMatchObject({ useGlobals: true, backgroundTheme: 'light' });
+		expect(config.globalsList).toEqual([
+			{ prefix: '', suffix: '', globals: {}, useGlobals: true },
+			{ prefix: '', suffix: ' [pic]', globals: { theme: 'pic' }, useGlobals: false },
+			{ prefix: '', suffix: ' [theme=pic, backgrounds.value=dark]', globals: { theme: 'pic', backgrounds: { value: 'dark' } }, useGlobals: false },
+		]);
+	});
+
+	test.each([
+		['backgroundTheme dark', { backgroundTheme: 'dark' }, { useGlobals: true, backgroundTheme: 'dark' }, [true, true]],
+		['useGlobals true', { useGlobals: true }, { useGlobals: true, backgroundTheme: 'light' }, [true, true]],
+		['an unknown backgroundTheme', { backgroundTheme: 'sepia' }, { useGlobals: false, backgroundTheme: 'sepia' }, [false, false]],
+		['neither', {}, { useGlobals: true, backgroundTheme: 'light' }, [true, false]],
+	])('globals list with %s: the plain and the themed entry follow the single-set background rule', (_label, extra, top, entryUseGlobals) => {
+		const config = buildRenderPayload({
+			storybookConfig: { ...baseConfig, ...extra, globals: [{}, { suffix: ' [pic]', theme: 'pic' }] },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'k', uploadId: 'u' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		}).storybookConfig;
+		expect(config).toMatchObject(top);
+		expect(config.globalsList.map((entry) => entry.useGlobals)).toEqual(entryUseGlobals);
+	});
+
 	test('url payload has an empty source, screenshotNames and an auto tunnel', () => {
 		const payload = buildRenderPayload({
 			storybookConfig: baseConfig,

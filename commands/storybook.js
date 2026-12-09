@@ -1,6 +1,6 @@
 const { httpClient } = require('./utils/httpClient')
 const fs = require('fs')
-const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild } = require('./utils/validate')
+const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild, resolveGlobalsList } = require('./utils/validate')
 const { defaultSmartUIConfig } = require('./utils/config')
 const { getLastCommit } = require('./utils/git')
 const staticBuild = require('./utils/static')
@@ -273,8 +273,11 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         backgroundTheme = 'light';
     }
     // with custom globals and no backgroundTheme, a forced light background would paint over the theme's own (Storybook 9+)
-    const hasCustomGlobals = !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
-    if (hasCustomGlobals && storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true) {
+    const globalsList = Array.isArray(storybookConfig.globals) ? resolveGlobalsList(storybookConfig.globals) : [];
+    const hasCustomGlobals = !Array.isArray(storybookConfig.globals) && !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
+    const keepsOwnBackground = storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true;
+    const defaultUseGlobals = useGlobals;
+    if (hasCustomGlobals && keepsOwnBackground) {
         useGlobals = false;
     }
 
@@ -306,6 +309,15 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
     // Storybook globals for every story of the build; the key is left out when the config has none
     if (hasCustomGlobals) {
         renderConfig.globals = storybookConfig.globals;
+    }
+    // one capture of every story per entry; each entry follows the same background rule as a single globals object
+    if (globalsList.length) {
+        renderConfig.globalsList = globalsList.map(({ prefix, suffix, globals }) => ({
+            prefix,
+            suffix,
+            globals,
+            useGlobals: Object.keys(globals).length > 0 && keepsOwnBackground ? false : defaultUseGlobals,
+        }));
     }
     if (screenshotNames) {
         renderConfig.screenshotNames = screenshotNames;
