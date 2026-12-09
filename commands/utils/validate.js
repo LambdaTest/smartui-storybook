@@ -257,7 +257,10 @@ function resolveGlobalsList(list) {
         const affixes = {};
         for (const [key, raw] of [['prefix', rawPrefix], ['suffix', rawSuffix]]) {
             const value = raw === undefined || raw === null ? '' : raw;
-            if (typeof value !== 'string' || !GLOBALS_AFFIX.test(value)) {
+            if (typeof value !== 'string') {
+                throw new ValidationError(`${label}: "${key}" must be text; "prefix" and "suffix" are reserved in a list entry for naming the screenshots, so a global with that name cannot be set there`);
+            }
+            if (!GLOBALS_AFFIX.test(value)) {
                 throw new ValidationError(`${label}: invalid ${key}; use up to ${GLOBALS_AFFIX_MAX_LENGTH} letters, digits, spaces or [ ] ( ) _ - = , . + : # @`);
             }
             affixes[key] = value;
@@ -284,6 +287,25 @@ function resolveGlobalsList(list) {
         entries.push({ prefix, suffix, globals });
     });
     return entries;
+}
+
+// two stories with one screenshot name would share a baseline, so a list whose prefix or suffix causes that stops the build
+function validateGlobalsListNames(entries, screenshotNames) {
+    const taken = new Map();
+    for (const storyName of Object.values(screenshotNames || {})) {
+        entries.forEach(({ prefix, suffix }, index) => {
+            const current = { storyName, index, name: `${prefix}${storyName}${suffix}`.trim(), named: prefix !== '' || suffix !== '' };
+            const key = current.name.toLowerCase();
+            const other = taken.get(key);
+            // the same entry on two stories only repeats a name the stories already share without a list
+            if (!other) {
+                taken.set(key, current);
+            } else if (other.index !== index) {
+                const [cause, kept] = current.named || !other.named ? [current, other] : [other, current];
+                throw new ValidationError(`globals entry ${cause.index + 1} gives story "${cause.storyName}" the screenshot name "${cause.name}", which story "${kept.storyName}" already has under entry ${kept.index + 1}; change the "prefix" or "suffix" of entry ${cause.index + 1}`);
+            }
+        });
+    }
 }
 
 // waitForPageRender caps how long the renderer waits for one story to render; 0 leaves the renderer's default
@@ -501,6 +523,7 @@ module.exports = {
     validateWaitForPageRender,
     validateGlobals,
     resolveGlobalsList,
+    validateGlobalsListNames,
     validateCustomViewPorts,
     validateTunnel,
     pickCredentials,

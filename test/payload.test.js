@@ -1,4 +1,4 @@
-const { buildRenderPayload, toDownloadKey, toRenderBaseURL } = require('./../commands/storybook');
+const { buildRenderPayload, toDownloadKey, toRenderBaseURL, globalsListNamesAreDistinct } = require('./../commands/storybook');
 
 const git = {
 	branch: 'main',
@@ -192,6 +192,43 @@ describe('render payload', () => {
 		}).storybookConfig;
 		expect(config).toMatchObject(top);
 		expect(config.globalsList.map((entry) => entry.useGlobals)).toEqual(entryUseGlobals);
+	});
+
+	describe('screenshot names of a globals list', () => {
+		const colliding = { 'card--default': 'Card: Default', 'card--default-dark': 'Card: Default [dark]' };
+		const list = [{}, { suffix: ' [dark]', theme: 'dark' }];
+		let log;
+		let savedExitCode;
+		beforeEach(() => {
+			savedExitCode = process.exitCode;
+			log = jest.spyOn(console, 'log').mockImplementation(() => {});
+		});
+		afterEach(() => {
+			process.exitCode = savedExitCode;
+			log.mockRestore();
+		});
+
+		test.each([
+			['no globals', {}],
+			['null globals', { globals: null }],
+			['a globals object', { globals: { theme: 'dark', suffix: ' [dark]' } }],
+			['an empty list', { globals: [] }],
+		])('%s is never checked, even when story names would collide', (_label, extra) => {
+			expect(globalsListNamesAreDistinct({ ...baseConfig, ...extra }, colliding)).toBe(true);
+			expect(log).not.toHaveBeenCalled();
+			expect(process.exitCode).toBe(savedExitCode);
+		});
+
+		test('a list that gives two stories one name stops the run with the reason', () => {
+			expect(globalsListNamesAreDistinct({ ...baseConfig, globals: list }, colliding)).toBe(false);
+			expect(log).toHaveBeenCalledWith(expect.stringContaining('[smartui] Error: Invalid config, globals entry 2 gives story "Card: Default" the screenshot name "Card: Default [dark]"'));
+			expect(process.exitCode).toBe(1);
+		});
+
+		test('a list whose names stay apart passes silently', () => {
+			expect(globalsListNamesAreDistinct({ ...baseConfig, globals: list }, { 'card--default': 'Card: Default', 'card--wide': 'Card: Wide' })).toBe(true);
+			expect(log).not.toHaveBeenCalled();
+		});
 	});
 
 	test('url payload has an empty source, screenshotNames and an auto tunnel', () => {

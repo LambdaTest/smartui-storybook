@@ -1,4 +1,4 @@
-const { ValidationError, validateConfigBrowsers, validateConfigResolutions, validateWaitForPageRender, validateGlobals, resolveGlobalsList } = require('./../commands/utils/validate');
+const { ValidationError, validateConfigBrowsers, validateConfigResolutions, validateWaitForPageRender, validateGlobals, resolveGlobalsList, validateGlobalsListNames } = require('./../commands/utils/validate');
 
 describe('validate config', () => {
 	describe('validate waitForPageRender', () => {
@@ -119,7 +119,8 @@ describe('validate config', () => {
 			['a suffix with a slash', [{ suffix: ' a/b', theme: 'pic' }], 'globals entry 1: invalid suffix'],
 			['a prefix with a quote', [{ prefix: '"x" ', theme: 'pic' }], 'globals entry 1: invalid prefix'],
 			['a suffix over 60 characters', [{ suffix: 'x'.repeat(61), theme: 'pic' }], 'globals entry 1: invalid suffix'],
-			['a suffix that is a number', [{ suffix: 5, theme: 'pic' }], 'globals entry 1: invalid suffix'],
+			['a suffix that is a number', [{ suffix: 5, theme: 'pic' }], 'globals entry 1: "suffix" must be text; "prefix" and "suffix" are reserved in a list entry'],
+			['a prefix that is an object', [{ prefix: { value: 'x' }, theme: 'pic' }], 'globals entry 1: "prefix" must be text; "prefix" and "suffix" are reserved in a list entry'],
 			['a generated suffix over 60 characters', [{ alpha: 'x'.repeat(30), beta: 'y'.repeat(30) }], 'set "suffix" for this entry'],
 			['an invalid global name in an entry', [{}, { suffix: ' [x]', 'my theme': 'dark' }], 'globals entry 2: invalid globals name "my theme"'],
 			['an invalid global value in an entry', [{ suffix: ' [x]', locale: 'en.US' }], 'globals entry 1: invalid globals value for "locale"'],
@@ -127,6 +128,38 @@ describe('validate config', () => {
 		])('rejects %s', (_label, list, message) => {
 			expect(() => validateGlobals(list)).toThrow(ValidationError);
 			expect(() => validateGlobals(list)).toThrow(message);
+		});
+	});
+
+	describe('validate globals list names against the stories', () => {
+		const entries = resolveGlobalsList([{}, { suffix: ' [dark]', theme: 'dark' }]);
+
+		test('rejects a suffix that turns one story into another story\'s name', () => {
+			const names = { 'card--default': 'Card: Default', 'card--default-dark': 'Card: Default [dark]' };
+			expect(() => validateGlobalsListNames(entries, names)).toThrow(ValidationError);
+			expect(() => validateGlobalsListNames(entries, names)).toThrow('globals entry 2 gives story "Card: Default" the screenshot name "Card: Default [dark]", which story "Card: Default [dark]" already has under entry 1; change the "prefix" or "suffix" of entry 2');
+		});
+
+		test('compares names trimmed and without case, whatever the story order', () => {
+			const names = { 'card--default-dark': 'card: default [DARK] ', 'card--default': 'Card: Default' };
+			expect(() => validateGlobalsListNames(entries, names)).toThrow('globals entry 2 gives story "Card: Default" the screenshot name "Card: Default [dark]", which story "card: default [DARK] " already has under entry 1');
+			expect(() => validateGlobalsListNames(entries, { a: 'Card: Default [dark]', b: 'Card: Default' })).toThrow('globals entry 2 gives story "Card: Default"');
+		});
+
+		test('rejects a prefix and a suffix that meet on one name', () => {
+			const both = resolveGlobalsList([{ prefix: 'x', theme: 'a' }, { suffix: 'x', theme: 'b' }]);
+			expect(() => validateGlobalsListNames(both, { s: 'x' })).toThrow('globals entry 2 gives story "x" the screenshot name "xx"');
+		});
+
+		test('accepts stories whose decorated names stay apart', () => {
+			const names = { 'card--default': 'Card: Default', 'card--wide': 'Card: Wide', 'button--primary': 'Button: Primary' };
+			expect(() => validateGlobalsListNames(entries, names)).not.toThrow();
+			expect(() => validateGlobalsListNames(entries, {})).not.toThrow();
+			expect(() => validateGlobalsListNames(entries, undefined)).not.toThrow();
+		});
+
+		test('two stories that already share a name are not a list problem', () => {
+			expect(() => validateGlobalsListNames(entries, { a: 'Card: Default', b: 'card: default' })).not.toThrow();
 		});
 	});
 

@@ -1,6 +1,6 @@
 const { httpClient } = require('./utils/httpClient')
 const fs = require('fs')
-const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild, resolveGlobalsList } = require('./utils/validate')
+const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild, resolveGlobalsList, validateGlobalsListNames } = require('./utils/validate')
 const { defaultSmartUIConfig } = require('./utils/config')
 const { getLastCommit } = require('./utils/git')
 const staticBuild = require('./utils/static')
@@ -49,6 +49,7 @@ async function renderUrl(serve, storybookConfig, options, buildName) {
     }
 
     const { storyIds, screenshotNames } = await staticBuild.fetchStoriesFromUrl(baseURL, storybookConfig);
+    if (!globalsListNamesAreDistinct(storybookConfig, screenshotNames)) return;
     const git = await resolveGitInfo();
     if (isOnlyChanged(options, storybookConfig)) {
         options.onlyChangedResult = { applied: false, captured: storyIds.length, total: storyIds.length, commit: git.commitId, reason: 'a Storybook URL has no preview-stats.json' };
@@ -95,7 +96,8 @@ async function renderUrl(serve, storybookConfig, options, buildName) {
 // Static build directory: zip and upload the build, then ask for a render.
 async function renderStatic(dirPath, storybookConfig, options, buildName) {
     // Get storyIds to be rendered 
-    let storyIds = staticBuild.filterStories(dirPath, storybookConfig)
+    let { storyIds, screenshotNames } = staticBuild.listStories(dirPath, storybookConfig)
+    if (!globalsListNamesAreDistinct(storybookConfig, screenshotNames)) return;
     let maxStories = storybookConfig.chunkSize || 100;
 
     if (isOnlyChanged(options, storybookConfig)) {
@@ -164,6 +166,19 @@ async function renderStatic(dirPath, storybookConfig, options, buildName) {
             process.exitCode = constants.ERROR_CATCHALL;
         });
 };
+
+// false, with the reason printed, when a globals list would give two stories the same screenshot name; a config without a list is not checked
+function globalsListNamesAreDistinct(storybookConfig, screenshotNames) {
+    if (!Array.isArray(storybookConfig.globals) || storybookConfig.globals.length === 0) return true;
+    try {
+        validateGlobalsListNames(resolveGlobalsList(storybookConfig.globals), screenshotNames);
+        return true;
+    } catch (error) {
+        console.log(`[smartui] Error: Invalid config, ${error.message}`);
+        process.exitCode = constants.ERROR_CATCHALL;
+        return false;
+    }
+}
 
 function isOnlyChanged(options, storybookConfig) {
     return Boolean(options.onlyChanged) || storybookConfig.onlyChanged === true;
@@ -391,4 +406,4 @@ async function requestRender(payload, options, pollingOptions = {}) {
     }
 }
 
-module.exports = { storybook, buildRenderPayload, toDownloadKey, toRenderBaseURL };
+module.exports = { storybook, buildRenderPayload, toDownloadKey, toRenderBaseURL, globalsListNamesAreDistinct };
