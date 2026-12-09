@@ -69,12 +69,28 @@ describe('validate config', () => {
 			expect(resolveGlobalsList([
 				{ theme: 'pic' },
 				{ theme: 'pic', backgrounds: { value: 'dark', grid: false } },
-				{ suffix: '', prefix: null, density: 2 },
+				{ suffix: null, prefix: null, density: 2 },
 			])).toEqual([
 				{ prefix: '', suffix: ' [theme=pic]', globals: { theme: 'pic' } },
 				{ prefix: '', suffix: ' [theme=pic, backgrounds.value=dark, backgrounds.grid=false]', globals: { theme: 'pic', backgrounds: { value: 'dark', grid: false } } },
 				{ prefix: '', suffix: ' [density=2]', globals: { density: 2 } },
 			]);
+		});
+
+		test('an explicit empty prefix or suffix opts out of the generated suffix', () => {
+			expect(resolveGlobalsList([{ suffix: '', theme: 'dark' }])).toEqual([{ prefix: '', suffix: '', globals: { theme: 'dark' } }]);
+			expect(resolveGlobalsList([{ prefix: '', theme: 'dark' }])).toEqual([{ prefix: '', suffix: '', globals: { theme: 'dark' } }]);
+		});
+
+		test('globals that give nothing to name the entry by get no generated suffix', () => {
+			expect(resolveGlobalsList([{ backgrounds: {} }])).toEqual([{ prefix: '', suffix: '', globals: { backgrounds: {} } }]);
+		});
+
+		test('prefix and suffix accept every allowed character', () => {
+			expect(resolveGlobalsList([{ prefix: 'A_b-1 ', suffix: ' [a=b,c.d+e:f#g@h]()', theme: 'pic' }])).toEqual([
+				{ prefix: 'A_b-1 ', suffix: ' [a=b,c.d+e:f#g@h]()', globals: { theme: 'pic' } },
+			]);
+			expect(resolveGlobalsList([{ suffix: 'x'.repeat(60) }])[0].suffix).toHaveLength(60);
 		});
 
 		test('an empty list is treated as not set', () => {
@@ -92,6 +108,10 @@ describe('validate config', () => {
 			['the same prefix and suffix twice', [{ suffix: ' [a]', theme: 'x' }, {}, { suffix: ' [a]', theme: 'y' }], 'entries 1 and 3 give the same screenshot name'],
 			['two entries with the same generated suffix', [{ theme: 'pic' }, { theme: 'pic' }], 'entries 1 and 2 give the same screenshot name'],
 			['a generated suffix equal to a written one', [{ suffix: ' [theme=pic]', theme: 'dark' }, { theme: 'pic' }], 'entries 1 and 2 give the same screenshot name'],
+			['a suffix of only spaces next to the plain entry', [{}, { suffix: ' ', theme: 'dark' }], 'entries 1 and 2 give the same screenshot name'],
+			['suffixes that differ only in case', [{ suffix: ' [Dark]', theme: 'dark' }, { suffix: ' [dark]', theme: 'night' }], 'entries 1 and 2 give the same screenshot name'],
+			['prefixes that differ only in leading spaces', [{ prefix: ' fr ', locale: 'fr' }, { prefix: 'FR ', locale: 'fr-CA' }], 'entries 1 and 2 give the same screenshot name'],
+			['an opted-out entry next to the plain entry', [{}, { suffix: '', theme: 'dark' }], 'entries 1 and 2 give the same screenshot name'],
 			['more than 10 entries', Array.from({ length: 11 }, (_, i) => ({ suffix: ` [${i}]` })), 'at most 10 entries'],
 			['an entry that is text', [{}, 'pic'], 'globals entry 2 must be an object'],
 			['an entry that is null', [null], 'globals entry 1 must be an object'],

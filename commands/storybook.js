@@ -272,11 +272,10 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         useGlobals = true;
         backgroundTheme = 'light';
     }
-    // with custom globals and no backgroundTheme, a forced light background would paint over the theme's own (Storybook 9+)
     const globalsList = Array.isArray(storybookConfig.globals) ? resolveGlobalsList(storybookConfig.globals) : [];
     const hasCustomGlobals = !Array.isArray(storybookConfig.globals) && !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
+    // with custom globals and no backgroundTheme, a forced light background would paint over the theme's own (Storybook 9+)
     const keepsOwnBackground = storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true;
-    const defaultUseGlobals = useGlobals;
     if (hasCustomGlobals && keepsOwnBackground) {
         useGlobals = false;
     }
@@ -310,13 +309,12 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
     if (hasCustomGlobals) {
         renderConfig.globals = storybookConfig.globals;
     }
-    // one capture of every story per entry; each entry follows the same background rule as a single globals object
     if (globalsList.length) {
         renderConfig.globalsList = globalsList.map(({ prefix, suffix, globals }) => ({
             prefix,
             suffix,
             globals,
-            useGlobals: Object.keys(globals).length > 0 && keepsOwnBackground ? false : defaultUseGlobals,
+            useGlobals: Object.keys(globals).length > 0 && keepsOwnBackground ? false : useGlobals
         }));
     }
     if (screenshotNames) {

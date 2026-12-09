@@ -101,6 +101,26 @@ describe('render payload', () => {
 		expect(config({ globals: { theme: 'brand' }, useGlobals: true })).toMatchObject({ useGlobals: true, backgroundTheme: 'light' });
 	});
 
+	// test/fixtures/payload-before-globals-list.json holds the payloads of the CLI before the list form, written by that code
+	const payloadsBeforeGlobalsList = require('./fixtures/payload-before-globals-list.json');
+
+	test('the fixture covers globals x backgroundTheme x useGlobals', () => {
+		expect(payloadsBeforeGlobalsList).toHaveLength(6 * 4 * 2);
+	});
+
+	test.each(payloadsBeforeGlobalsList.map(({ config, payload }) => [JSON.stringify(config), config, payload]))('config %s gives the payload it gave before the list form', (_label, config, expected) => {
+		const payload = buildRenderPayload({
+			storybookConfig: { ...baseConfig, ...config },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(JSON.stringify(payload)).toBe(expected);
+	});
+
 	test('a globals object gives the same payload as before the list form existed', () => {
 		const payload = buildRenderPayload({
 			storybookConfig: { ...baseConfig, globals: { theme: 'pic' } },

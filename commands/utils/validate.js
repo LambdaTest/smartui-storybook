@@ -202,7 +202,7 @@ function validateGlobals(globals) {
         return;
     }
     if (typeof globals !== 'object') {
-        throw new ValidationError('globals must be an object, for example { "theme": "dark" }');
+        throw new ValidationError('globals must be an object or a list of entries, for example { "theme": "dark" } or [{}, { "suffix": " [dark]", "theme": "dark" }]');
     }
     validateGlobalsSet(globals);
 }
@@ -228,7 +228,7 @@ function validateGlobalsSet(globals) {
 
 const MAX_GLOBALS_ENTRIES = 10;
 const GLOBALS_AFFIX_MAX_LENGTH = 60;
-const GLOBALS_AFFIX = /^[A-Za-z0-9 _\-\[\]()=,.+:#@]{0,60}$/;
+const GLOBALS_AFFIX = new RegExp(`^[A-Za-z0-9 _\\-\\[\\]()=,.+:#@]{0,${GLOBALS_AFFIX_MAX_LENGTH}}$`);
 
 function generatedGlobalsSuffix(globals) {
     const pairs = [];
@@ -239,10 +239,9 @@ function generatedGlobalsSuffix(globals) {
             pairs.push(`${name}=${value}`);
         }
     }
-    return ` [${pairs.join(', ')}]`;
+    return pairs.length ? ` [${pairs.join(', ')}]` : '';
 }
 
-// a globals list captures every story once per entry: prefix and suffix name the screenshots, every other key is a global
 function resolveGlobalsList(list) {
     if (list.length > MAX_GLOBALS_ENTRIES) {
         throw new ValidationError(`globals can list at most ${MAX_GLOBALS_ENTRIES} entries`);
@@ -269,14 +268,15 @@ function resolveGlobalsList(list) {
             throw new ValidationError(`${label}: ${error.message}`);
         }
         let { prefix, suffix } = affixes;
-        // an entry that names nothing still needs its own screenshot name, so one is made from its globals
-        if (prefix === '' && suffix === '' && Object.keys(globals).length > 0) {
+        // an entry that sets neither key still needs its own screenshot name; an explicit empty one is the user's choice
+        if ((rawPrefix === undefined || rawPrefix === null) && (rawSuffix === undefined || rawSuffix === null)) {
             suffix = generatedGlobalsSuffix(globals);
             if (suffix.length > GLOBALS_AFFIX_MAX_LENGTH) {
                 throw new ValidationError(`${label}: the suffix generated from its globals is longer than ${GLOBALS_AFFIX_MAX_LENGTH} characters; set "suffix" for this entry`);
             }
         }
-        const name = `${prefix}\u0000${suffix}`;
+        // baselines are matched on the trimmed, case-insensitive name, so names that differ only that way would share one
+        const name = `${prefix.trimStart().toLowerCase()}\u0000${suffix.trimEnd().toLowerCase()}`;
         if (seen.has(name)) {
             throw new ValidationError(`globals entries ${seen.get(name)} and ${index + 1} give the same screenshot name; set a different "prefix" or "suffix" on one of them`);
         }
