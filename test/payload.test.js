@@ -1,4 +1,4 @@
-const { buildRenderPayload, toDownloadKey, toRenderBaseURL } = require('./../commands/storybook');
+const { buildRenderPayload, toDownloadKey, toRenderBaseURL, globalsListNamesAreDistinct } = require('./../commands/storybook');
 
 const git = {
 	branch: 'main',
@@ -99,6 +99,136 @@ describe('render payload', () => {
 		// an explicit backgroundTheme or useGlobals is still honoured next to custom globals
 		expect(config({ globals: { theme: 'brand' }, backgroundTheme: 'dark' })).toMatchObject({ useGlobals: true, backgroundTheme: 'dark' });
 		expect(config({ globals: { theme: 'brand' }, useGlobals: true })).toMatchObject({ useGlobals: true, backgroundTheme: 'light' });
+	});
+
+	// test/fixtures/payload-before-globals-list.json holds the payloads of the CLI before the list form, written by that code
+	const payloadsBeforeGlobalsList = require('./fixtures/payload-before-globals-list.json');
+
+	test('the fixture covers globals x backgroundTheme x useGlobals', () => {
+		expect(payloadsBeforeGlobalsList).toHaveLength(6 * 4 * 2);
+	});
+
+	test.each(payloadsBeforeGlobalsList.map(({ config, payload }) => [JSON.stringify(config), config, payload]))('config %s gives the payload it gave before the list form', (_label, config, expected) => {
+		const payload = buildRenderPayload({
+			storybookConfig: { ...baseConfig, ...config },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(JSON.stringify(payload)).toBe(expected);
+	});
+
+	test('a globals object gives the same payload as before the list form existed', () => {
+		const payload = buildRenderPayload({
+			storybookConfig: { ...baseConfig, globals: { theme: 'pic' } },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(payload).toEqual({
+			downloadURL: 'org-1/2/static-builds/abc.zip',
+			uploadId: 'abc',
+			projectToken: 'token-123',
+			storybookConfig: {
+				browsers: ['chrome', 'firefox'],
+				resolutions: [{ width: 1920, height: 1080 }, { width: 1280, height: 0 }],
+				storyIds: ['a--b'],
+				waitForTimeout: 0,
+				customViewports: [],
+				useOnlyCustomViewports: undefined,
+				lazyLoadedStories: [],
+				useGlobals: false,
+				backgroundTheme: 'light',
+				globals: { theme: 'pic' },
+			},
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		});
+		expect(Object.keys(payload.storybookConfig)).toEqual(['browsers', 'resolutions', 'storyIds', 'waitForTimeout', 'waitForPageRender', 'customViewports', 'useOnlyCustomViewports', 'lazyLoadedStories', 'useGlobals', 'backgroundTheme', 'globals']);
+	});
+
+	test('no globals and an empty globals list send neither globals nor globalsList', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const plain = buildRenderPayload({ ...args, storybookConfig: baseConfig });
+		expect(Object.keys(plain.storybookConfig)).toEqual(['browsers', 'resolutions', 'storyIds', 'waitForTimeout', 'waitForPageRender', 'customViewports', 'useOnlyCustomViewports', 'lazyLoadedStories', 'useGlobals', 'backgroundTheme']);
+		expect(buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: [] } })).toEqual(plain);
+	});
+
+	test('a globals list is sent as globalsList, with no globals key and the default background at the top level', () => {
+		const args = { storyIds: ['a--b'], source: { downloadURL: 'org-1/2/static-builds/abc.zip', uploadId: 'abc' }, git, buildName: '', tunnel: {}, maxStories: 100 };
+		const list = [{}, { suffix: ' [pic]', theme: 'pic' }, { theme: 'pic', backgrounds: { value: 'dark' } }];
+		const config = buildRenderPayload({ ...args, storybookConfig: { ...baseConfig, globals: list } }).storybookConfig;
+		expect(Object.keys(config)).not.toContain('globals');
+		expect(config).toMatchObject({ useGlobals: true, backgroundTheme: 'light' });
+		expect(config.globalsList).toEqual([
+			{ prefix: '', suffix: '', globals: {}, useGlobals: true },
+			{ prefix: '', suffix: ' [pic]', globals: { theme: 'pic' }, useGlobals: false },
+			{ prefix: '', suffix: ' [theme=pic, backgrounds.value=dark]', globals: { theme: 'pic', backgrounds: { value: 'dark' } }, useGlobals: false },
+		]);
+	});
+
+	test.each([
+		['backgroundTheme dark', { backgroundTheme: 'dark' }, { useGlobals: true, backgroundTheme: 'dark' }, [true, true]],
+		['useGlobals true', { useGlobals: true }, { useGlobals: true, backgroundTheme: 'light' }, [true, true]],
+		['an unknown backgroundTheme', { backgroundTheme: 'sepia' }, { useGlobals: false, backgroundTheme: 'sepia' }, [false, false]],
+		['neither', {}, { useGlobals: true, backgroundTheme: 'light' }, [true, false]],
+	])('globals list with %s: the plain and the themed entry follow the single-set background rule', (_label, extra, top, entryUseGlobals) => {
+		const config = buildRenderPayload({
+			storybookConfig: { ...baseConfig, ...extra, globals: [{}, { suffix: ' [pic]', theme: 'pic' }] },
+			storyIds: ['a--b'],
+			source: { downloadURL: 'k', uploadId: 'u' },
+			git,
+			buildName: '',
+			tunnel: {},
+			maxStories: 100,
+		}).storybookConfig;
+		expect(config).toMatchObject(top);
+		expect(config.globalsList.map((entry) => entry.useGlobals)).toEqual(entryUseGlobals);
+	});
+
+	describe('screenshot names of a globals list', () => {
+		const colliding = { 'card--default': 'Card: Default', 'card--default-dark': 'Card: Default [dark]' };
+		const list = [{}, { suffix: ' [dark]', theme: 'dark' }];
+		let log;
+		let savedExitCode;
+		beforeEach(() => {
+			savedExitCode = process.exitCode;
+			log = jest.spyOn(console, 'log').mockImplementation(() => {});
+		});
+		afterEach(() => {
+			process.exitCode = savedExitCode;
+			log.mockRestore();
+		});
+
+		test.each([
+			['no globals', {}],
+			['null globals', { globals: null }],
+			['a globals object', { globals: { theme: 'dark', suffix: ' [dark]' } }],
+			['an empty list', { globals: [] }],
+		])('%s is never checked, even when story names would collide', (_label, extra) => {
+			expect(globalsListNamesAreDistinct({ ...baseConfig, ...extra }, colliding)).toBe(true);
+			expect(log).not.toHaveBeenCalled();
+			expect(process.exitCode).toBe(savedExitCode);
+		});
+
+		test('a list that gives two stories one name stops the run with the reason', () => {
+			expect(globalsListNamesAreDistinct({ ...baseConfig, globals: list }, colliding)).toBe(false);
+			expect(log).toHaveBeenCalledWith(expect.stringContaining('[smartui] Error: Invalid config, globals entry 2 gives story "Card: Default" the screenshot name "Card: Default [dark]"'));
+			expect(process.exitCode).toBe(1);
+		});
+
+		test('a list whose names stay apart passes silently', () => {
+			expect(globalsListNamesAreDistinct({ ...baseConfig, globals: list }, { 'card--default': 'Card: Default', 'card--wide': 'Card: Wide' })).toBe(true);
+			expect(log).not.toHaveBeenCalled();
+		});
 	});
 
 	test('url payload has an empty source, screenshotNames and an auto tunnel', () => {

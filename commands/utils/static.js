@@ -69,12 +69,16 @@ function readStoryIndex(dirPath) {
 	return stories
 }
 
-// Static build directory: read the story index from disk and return the ids to render.
-function filterStories(dirPath, storybookConfig) {
-	const { storyIds } = filterStoriesFromIndex(readStoryIndex(dirPath), storybookConfig);
+// Static build directory: read the story index from disk and return the ids to render with their screenshot names.
+function listStories(dirPath, storybookConfig) {
+	const { storyIds, screenshotNames } = filterStoriesFromIndex(readStoryIndex(dirPath), storybookConfig);
 	reportStoriesFound(storyIds);
 
-	return storyIds
+	return { storyIds, screenshotNames };
+}
+
+function filterStories(dirPath, storybookConfig) {
+	return listStories(dirPath, storybookConfig).storyIds;
 }
 
 // Hosted / local Storybook URL: fetch the story index over HTTP and return the ids to
@@ -117,4 +121,4 @@ async function fetchStoriesFromUrl(baseURL, storybookConfig) {
 	return { storyIds, screenshotNames };
 }
 
-module.exports = { getSignedUrl, compress, readStoryIndex, filterStories, fetchStoriesFromUrl };
+module.exports = { getSignedUrl, compress, readStoryIndex, listStories, filterStories, fetchStoriesFromUrl };

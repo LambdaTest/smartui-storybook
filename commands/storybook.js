@@ -1,6 +1,6 @@
 const { httpClient } = require('./utils/httpClient')
 const fs = require('fs')
-const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild } = require('./utils/validate')
+const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild, resolveGlobalsList, validateGlobalsListNames } = require('./utils/validate')
 const { defaultSmartUIConfig } = require('./utils/config')
 const { getLastCommit } = require('./utils/git')
 const staticBuild = require('./utils/static')
@@ -49,6 +49,7 @@ async function renderUrl(serve, storybookConfig, options, buildName) {
     }
 
     const { storyIds, screenshotNames } = await staticBuild.fetchStoriesFromUrl(baseURL, storybookConfig);
+    if (!globalsListNamesAreDistinct(storybookConfig, screenshotNames)) return;
     const git = await resolveGitInfo();
     if (isOnlyChanged(options, storybookConfig)) {
         options.onlyChangedResult = { applied: false, captured: storyIds.length, total: storyIds.length, commit: git.commitId, reason: 'a Storybook URL has no preview-stats.json' };
@@ -95,7 +96,8 @@ async function renderUrl(serve, storybookConfig, options, buildName) {
 // Static build directory: zip and upload the build, then ask for a render.
 async function renderStatic(dirPath, storybookConfig, options, buildName) {
     // Get storyIds to be rendered 
-    let storyIds = staticBuild.filterStories(dirPath, storybookConfig)
+    let { storyIds, screenshotNames } = staticBuild.listStories(dirPath, storybookConfig)
+    if (!globalsListNamesAreDistinct(storybookConfig, screenshotNames)) return;
     let maxStories = storybookConfig.chunkSize || 100;
 
     if (isOnlyChanged(options, storybookConfig)) {
@@ -164,6 +166,19 @@ async function renderStatic(dirPath, storybookConfig, options, buildName) {
             process.exitCode = constants.ERROR_CATCHALL;
         });
 };
+
+// false, with the reason printed, when a globals list would give two stories the same screenshot name; a config without a list is not checked
+function globalsListNamesAreDistinct(storybookConfig, screenshotNames) {
+    if (!Array.isArray(storybookConfig.globals) || storybookConfig.globals.length === 0) return true;
+    try {
+        validateGlobalsListNames(resolveGlobalsList(storybookConfig.globals), screenshotNames);
+        return true;
+    } catch (error) {
+        console.log(`[smartui] Error: Invalid config, ${error.message}`);
+        process.exitCode = constants.ERROR_CATCHALL;
+        return false;
+    }
+}
 
 function isOnlyChanged(options, storybookConfig) {
     return Boolean(options.onlyChanged) || storybookConfig.onlyChanged === true;
@@ -272,9 +287,11 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
         useGlobals = true;
         backgroundTheme = 'light';
     }
+    const globalsList = Array.isArray(storybookConfig.globals) ? resolveGlobalsList(storybookConfig.globals) : [];
+    const hasCustomGlobals = !Array.isArray(storybookConfig.globals) && !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
     // with custom globals and no backgroundTheme, a forced light background would paint over the theme's own (Storybook 9+)
-    const hasCustomGlobals = !!storybookConfig.globals && typeof storybookConfig.globals === 'object' && Object.keys(storybookConfig.globals).length > 0;
-    if (hasCustomGlobals && storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true) {
+    const keepsOwnBackground = storybookConfig.backgroundTheme == undefined && storybookConfig.useGlobals !== true;
+    if (hasCustomGlobals && keepsOwnBackground) {
         useGlobals = false;
     }
 
@@ -306,6 +323,14 @@ function buildRenderPayload({ storybookConfig, storyIds, screenshotNames, source
     // Storybook globals for every story of the build; the key is left out when the config has none
     if (hasCustomGlobals) {
         renderConfig.globals = storybookConfig.globals;
+    }
+    if (globalsList.length) {
+        renderConfig.globalsList = globalsList.map(({ prefix, suffix, globals }) => ({
+            prefix,
+            suffix,
+            globals,
+            useGlobals: Object.keys(globals).length > 0 && keepsOwnBackground ? false : useGlobals
+        }));
     }
     if (screenshotNames) {
         renderConfig.screenshotNames = screenshotNames;
@@ -381,4 +406,4 @@ async function requestRender(payload, options, pollingOptions = {}) {
     }
 }
 
-module.exports = { storybook, buildRenderPayload, toDownloadKey, toRenderBaseURL };
+module.exports = { storybook, buildRenderPayload, toDownloadKey, toRenderBaseURL, globalsListNamesAreDistinct };
