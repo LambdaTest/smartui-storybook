@@ -1,0 +1,421 @@
+[
+	{
+		"config": {},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"backgroundTheme": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"backgroundTheme": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"backgroundTheme": "dark"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"dark\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"backgroundTheme": "dark",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"backgroundTheme": "sepia"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"sepia\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"backgroundTheme": "sepia",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"backgroundTheme": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"backgroundTheme": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"backgroundTheme": "dark"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"dark\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"backgroundTheme": "dark",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"backgroundTheme": "sepia"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"sepia\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": null,
+			"backgroundTheme": "sepia",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {}
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"backgroundTheme": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"backgroundTheme": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"backgroundTheme": "dark"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"dark\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"backgroundTheme": "dark",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"backgroundTheme": "sepia"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"sepia\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {},
+			"backgroundTheme": "sepia",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\"},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			}
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"backgroundTheme": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"backgroundTheme": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"backgroundTheme": "dark"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"dark\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"backgroundTheme": "dark",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"backgroundTheme": "sepia"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"sepia\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic"
+			},
+			"backgroundTheme": "sepia",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			}
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"backgroundTheme": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"backgroundTheme": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"backgroundTheme": "dark"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"dark\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"backgroundTheme": "dark",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"backgroundTheme": "sepia"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"sepia\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"theme": "pic",
+				"backgrounds": {
+					"value": "dark"
+				}
+			},
+			"backgroundTheme": "sepia",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"theme\":\"pic\",\"backgrounds\":{\"value\":\"dark\"}}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			}
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"light\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"backgroundTheme": null
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"light\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"backgroundTheme": null,
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"backgroundTheme": "dark"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"dark\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"backgroundTheme": "dark",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"backgroundTheme": "sepia"
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":false,\"backgroundTheme\":\"sepia\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	},
+	{
+		"config": {
+			"globals": {
+				"prefix": "en",
+				"suffix": "x"
+			},
+			"backgroundTheme": "sepia",
+			"useGlobals": true
+		},
+		"payload": "{\"downloadURL\":\"org-1/2/static-builds/abc.zip\",\"uploadId\":\"abc\",\"projectToken\":\"token-123\",\"storybookConfig\":{\"browsers\":[\"chrome\",\"firefox\"],\"resolutions\":[{\"width\":1920,\"height\":1080},{\"width\":1280,\"height\":0}],\"storyIds\":[\"a--b\"],\"waitForTimeout\":0,\"customViewports\":[],\"lazyLoadedStories\":[],\"useGlobals\":true,\"backgroundTheme\":\"light\",\"globals\":{\"prefix\":\"en\",\"suffix\":\"x\"}},\"git\":{\"branch\":\"main\",\"baselineBranch\":\"\",\"commitId\":\"abc1234\",\"commitAuthor\":\"dev\",\"commitMessage\":\"msg\",\"githubURL\":\"\"},\"buildName\":\"\",\"tunnel\":{},\"maxStories\":100}"
+	}
+]

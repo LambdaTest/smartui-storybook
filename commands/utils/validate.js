@@ -163,6 +163,7 @@ function validateConfig(configFile) {
             console.log('[smartui] Error: No resolutions or customViewports found in config file');
             process.exit(constants.ERROR_CATCHALL);
         }
+        validateGlobals(storybookConfig.globals);
     } catch (error) {
         console.log(`[smartui] Error: Invalid config, ${error.message}`);
         process.exit(constants.ERROR_CATCHALL);
@@ -176,8 +177,147 @@ function validateConfig(configFile) {
         console.log('[smartui] If you do not wish to include waitForTimeout parameter, remove it from the config file.');
         storybookConfig.waitForTimeout = 0;
     }
+    validateWaitForPageRender(storybookConfig);
 
     return storybookConfig
+}
+
+const MAX_GLOBALS = 20;
+const GLOBAL_NAME = /^[A-Za-z0-9_-]{1,64}$/;
+// globals travel in the story URL, where Storybook accepts only these characters in a plain value
+const GLOBAL_TEXT = /^[A-Za-z0-9 _-]{1,200}$/;
+
+function isGlobalPrimitive(value) {
+    if (typeof value === 'string') return GLOBAL_TEXT.test(value);
+    if (typeof value === 'number') return Number.isFinite(value);
+    return typeof value === 'boolean';
+}
+
+// a wrong globals value would silently render the wrong theme, so an invalid one stops the build
+function validateGlobals(globals) {
+    // null is treated as not set, so a config that already carries an empty key keeps working
+    if (globals === undefined || globals === null) return;
+    if (Array.isArray(globals)) {
+        resolveGlobalsList(globals);
+        return;
+    }
+    if (typeof globals !== 'object') {
+        throw new ValidationError('globals must be an object or a list of entries, for example { "theme": "dark" } or [{}, { "suffix": " [dark]", "theme": "dark" }]');
+    }
+    validateGlobalsSet(globals);
+}
+
+function validateGlobalsSet(globals) {
+    const names = Object.keys(globals);
+    if (names.length > MAX_GLOBALS) {
+        throw new ValidationError(`globals can have at most ${MAX_GLOBALS} entries`);
+    }
+    for (const name of names) {
+        if (!GLOBAL_NAME.test(name)) {
+            throw new ValidationError(`invalid globals name "${name}"; use letters, digits, "_" or "-"`);
+        }
+        const value = globals[name];
+        if (isGlobalPrimitive(value)) continue;
+        // one level of nesting covers globals such as backgrounds: { value: "dark", grid: false }
+        const nested = value !== null && typeof value === 'object' && !Array.isArray(value);
+        if (!nested || Object.keys(value).length > MAX_GLOBALS || !Object.entries(value).every(([key, inner]) => GLOBAL_NAME.test(key) && isGlobalPrimitive(inner))) {
+            throw new ValidationError(`invalid globals value for "${name}"; use text of letters, digits, spaces, "_" or "-" (max 200 characters), a number, a boolean, or an object of those`);
+        }
+    }
+}
+
+const MAX_GLOBALS_ENTRIES = 10;
+const GLOBALS_AFFIX_MAX_LENGTH = 60;
+const GLOBALS_AFFIX = new RegExp(`^[A-Za-z0-9 _\\-\\[\\]()=,.+:#@]{0,${GLOBALS_AFFIX_MAX_LENGTH}}$`);
+
+function generatedGlobalsSuffix(globals) {
+    const pairs = [];
+    for (const [name, value] of Object.entries(globals)) {
+        if (value !== null && typeof value === 'object') {
+            for (const [key, inner] of Object.entries(value)) pairs.push(`${name}.${key}=${inner}`);
+        } else {
+            pairs.push(`${name}=${value}`);
+        }
+    }
+    return pairs.length ? ` [${pairs.join(', ')}]` : '';
+}
+
+function resolveGlobalsList(list) {
+    if (list.length > MAX_GLOBALS_ENTRIES) {
+        throw new ValidationError(`globals can list at most ${MAX_GLOBALS_ENTRIES} entries`);
+    }
+    const entries = [];
+    const seen = new Map();
+    list.forEach((entry, index) => {
+        const label = `globals entry ${index + 1}`;
+        if (entry === null || typeof entry !== 'object' || Array.isArray(entry)) {
+            throw new ValidationError(`${label} must be an object, for example { "suffix": " [dark]", "theme": "dark" }`);
+        }
+        const { prefix: rawPrefix, suffix: rawSuffix, ...globals } = entry;
+        const affixes = {};
+        for (const [key, raw] of [['prefix', rawPrefix], ['suffix', rawSuffix]]) {
+            const value = raw === undefined || raw === null ? '' : raw;
+            if (typeof value !== 'string') {
+                throw new ValidationError(`${label}: "${key}" must be text; "prefix" and "suffix" are reserved in a list entry for naming the screenshots, so a global with that name cannot be set there`);
+            }
+            if (!GLOBALS_AFFIX.test(value)) {
+                throw new ValidationError(`${label}: invalid ${key}; use up to ${GLOBALS_AFFIX_MAX_LENGTH} letters, digits, spaces or [ ] ( ) _ - = , . + : # @`);
+            }
+            affixes[key] = value;
+        }
+        try {
+            validateGlobalsSet(globals);
+        } catch (error) {
+            throw new ValidationError(`${label}: ${error.message}`);
+        }
+        let { prefix, suffix } = affixes;
+        // an entry that sets neither key still needs its own screenshot name; an explicit empty one is the user's choice
+        if ((rawPrefix === undefined || rawPrefix === null) && (rawSuffix === undefined || rawSuffix === null)) {
+            suffix = generatedGlobalsSuffix(globals);
+            if (suffix.length > GLOBALS_AFFIX_MAX_LENGTH) {
+                throw new ValidationError(`${label}: the suffix generated from its globals is longer than ${GLOBALS_AFFIX_MAX_LENGTH} characters; set "suffix" for this entry`);
+            }
+        }
+        // baselines are matched on the trimmed, case-insensitive name, so names that differ only that way would share one
+        const name = `${prefix.trimStart().toLowerCase()}\u0000${suffix.trimEnd().toLowerCase()}`;
+        if (seen.has(name)) {
+            throw new ValidationError(`globals entries ${seen.get(name)} and ${index + 1} give the same screenshot name; set a different "prefix" or "suffix" on one of them`);
+        }
+        seen.set(name, index + 1);
+        entries.push({ prefix, suffix, globals });
+    });
+    return entries;
+}
+
+// two stories with one screenshot name would share a baseline, so a list whose prefix or suffix causes that stops the build
+function validateGlobalsListNames(entries, screenshotNames) {
+    const taken = new Map();
+    for (const storyName of Object.values(screenshotNames || {})) {
+        entries.forEach(({ prefix, suffix }, index) => {
+            const current = { storyName, index, name: `${prefix}${storyName}${suffix}`.trim(), named: prefix !== '' || suffix !== '' };
+            const key = current.name.toLowerCase();
+            const other = taken.get(key);
+            // the same entry on two stories only repeats a name the stories already share without a list
+            if (!other) {
+                taken.set(key, current);
+            } else if (other.index !== index) {
+                const [cause, kept] = current.named || !other.named ? [current, other] : [other, current];
+                throw new ValidationError(`globals entry ${cause.index + 1} gives story "${cause.storyName}" the screenshot name "${cause.name}", which story "${kept.storyName}" already has under entry ${kept.index + 1}; change the "prefix" or "suffix" of entry ${cause.index + 1}`);
+            }
+        });
+    }
+}
+
+// waitForPageRender caps how long the renderer waits for one story to render; 0 leaves the renderer's default
+function validateWaitForPageRender(storybookConfig) {
+    if (!Object.hasOwn(storybookConfig, 'waitForPageRender')) {
+        storybookConfig.waitForPageRender = 0;
+    } else if (!Number.isInteger(storybookConfig.waitForPageRender) || storybookConfig.waitForPageRender <= 0 || storybookConfig.waitForPageRender > 300000) {
+        console.log('[smartui] Warning: Invalid config, value of waitForPageRender must be a whole number > 0 and <= 300000');
+        console.log('[smartui] If you do not wish to include waitForPageRender parameter, remove it from the config file.');
+        storybookConfig.waitForPageRender = 0;
+    }
+    return storybookConfig;
 }
 
 function validateTunnel(configFile) {
@@ -380,6 +520,10 @@ module.exports = {
     validateConfig,
     validateConfigBrowsers,
     validateConfigResolutions,
+    validateWaitForPageRender,
+    validateGlobals,
+    resolveGlobalsList,
+    validateGlobalsListNames,
     validateCustomViewPorts,
     validateTunnel,
     pickCredentials,
