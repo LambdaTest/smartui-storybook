@@ -24,6 +24,11 @@ function validateProjectToken(options) {
             }
         })
             .then(function (response) {
+                // A wrong token gets HTTP 200 with status "failure"
+                if (String(response && response.data && response.data.status).toLowerCase() !== 'success') {
+                    console.log('[smartui] Error: Invalid Project Token');
+                    process.exit(constants.ERROR_CATCHALL);
+                }
                 console.log('[smartui] Project Token Validated');
             })
             .catch(function (error) {
