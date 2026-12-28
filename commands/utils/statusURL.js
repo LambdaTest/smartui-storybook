@@ -49,7 +49,11 @@ function resolveStatusURL(env, sha, readOrigin = originURL) {
     // Jenkins sets GIT_URL to the repository URL, not a status URL
     if (env.GIT_URL) return repoStatusURL(env.GIT_URL, sha) || (STATUS_URL.test(env.GIT_URL.trim()) ? env.GIT_URL.trim() : '');
     if (!sha) return '';
-    if (env.GITHUB_REPOSITORY) return `${GITHUB_API}/repos/${env.GITHUB_REPOSITORY}/statuses/${pullRequestHeadSHA(env) || sha}`;
+    if (env.GITHUB_REPOSITORY) {
+        // GitHub Enterprise Server also sets GITHUB_REPOSITORY, and its repositories are not on github.com
+        if ((env.GITHUB_SERVER_URL || 'https://github.com').replace(/\/+$/, '') !== 'https://github.com') return '';
+        return `${GITHUB_API}/repos/${env.GITHUB_REPOSITORY}/statuses/${pullRequestHeadSHA(env) || sha}`;
+    }
     // The backend routes a URL to GitLab only when it contains "gitlab", so self-hosted GitLab is left out
     if (env.GITLAB_CI === 'true' && (env.CI_API_V4_URL || '').replace(/\/+$/, '') === GITLAB_API && env.CI_PROJECT_ID) return `${GITLAB_API}/projects/${env.CI_PROJECT_ID}/statuses/${sha}`;
     // Only in CI, so a local run never posts a status on an unpushed commit

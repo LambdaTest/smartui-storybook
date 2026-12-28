@@ -57,6 +57,13 @@ describe('commit status URL', () => {
 
 	test('GitHub Actions', () => {
 		expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', CI: 'true' }, SHA, noOrigin)).toBe(STATUS);
+		expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', GITHUB_SERVER_URL: 'https://github.com', CI: 'true' }, SHA, noOrigin)).toBe(STATUS);
+		expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', GITHUB_SERVER_URL: 'https://github.com/', CI: 'true' }, SHA, noOrigin)).toBe(STATUS);
+	});
+
+	test('GitHub Enterprise Server sends nothing', () => {
+		expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', GITHUB_SERVER_URL: 'https://github.acme.com', CI: 'true' }, SHA, noOrigin)).toBe('');
+		expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', GITHUB_SERVER_URL: 'https://github.com.evil.io', CI: 'true' }, SHA, noOrigin)).toBe('');
 	});
 
 	describe('GitHub Actions pull_request runs', () => {
