@@ -3,6 +3,7 @@ const fs = require('fs')
 const { validateStorybookUrl, validateStorybookDir, normalizeStorybookUrl, resolveTunnelCredentials, isStorybookUrl, fetchBaselineBuild, resolveGlobalsList, validateGlobalsListNames } = require('./utils/validate')
 const { defaultSmartUIConfig } = require('./utils/config')
 const { getLastCommit } = require('./utils/git')
+const { resolveStatusURL } = require('./utils/statusURL')
 const staticBuild = require('./utils/static')
 const { startTunnel, stopTunnel } = require('./utils/tunnel')
 var { constants } = require('./utils/constants');
@@ -265,7 +266,7 @@ async function resolveGitInfo() {
         commitId: commit.shortHash, 
         commitAuthor: commit.author.name, 
         commitMessage: commit.subject, 
-        githubURL: process.env.GITHUB_URL || '',
+        githubURL: resolveStatusURL(process.env, commit.hash),
     };
 }
 
