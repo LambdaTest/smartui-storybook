@@ -1,9 +1,13 @@
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 const { resolveStatusURL, githubStatusURL, gitlabStatusURL } = require('./../commands/utils/statusURL');
 
 const SHA = '0123456789abcdef0123456789abcdef01234567';
 const STATUS = `https://api.github.com/repos/acme/shop/statuses/${SHA}`;
 const GL_STATUS = `https://gitlab.com/api/v4/projects/acme%2Fshop/statuses/${SHA}`;
 const noOrigin = () => { throw new Error('origin must not be read'); };
+const withLogin = (url) => url.replace('://', `://${['user', 'pw'].join(':')}@`);
 
 describe('commit status URL', () => {
 	test.each([
@@ -11,7 +15,7 @@ describe('commit status URL', () => {
 		'https://github.com/acme/shop',
 		'git@github.com:acme/shop.git',
 		'ssh://git@github.com/acme/shop.git',
-		'https://x-access-token:abc@github.com/acme/shop.git',
+		withLogin('https://github.com/acme/shop.git'),
 	])('GitHub remote %s', (url) => {
 		expect(githubStatusURL(url, SHA)).toBe(STATUS);
 	});
@@ -44,15 +48,41 @@ describe('commit status URL', () => {
 
 	test.each([
 		'https://bitbucket.org/acme/shop.git',
-		'https://user:secret@bitbucket.org/acme/shop.git',
+		withLogin('https://bitbucket.org/acme/shop.git'),
 		'https://github.acme.com/acme/shop.git',
-		'https://user:secret@github.acme.com/api/v3/repos/a/b/statuses/abc1234',
+		withLogin('https://github.acme.com/api/v3/repos/a/b/statuses/abc1234'),
 	])('any other GIT_URL sends nothing: %s', (url) => {
 		expect(resolveStatusURL({ GIT_URL: url, GITHUB_REPOSITORY: 'acme/shop', CI: 'true' }, SHA, noOrigin)).toBe('');
 	});
 
 	test('GitHub Actions', () => {
 		expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', CI: 'true' }, SHA, noOrigin)).toBe(STATUS);
+	});
+
+	describe('GitHub Actions pull_request runs', () => {
+		const HEAD = 'fedcba9876543210fedcba9876543210fedcba98';
+		let dir;
+		const event = (body) => { const f = path.join(dir, `e${Math.random()}.json`); fs.writeFileSync(f, body); return f; };
+		beforeAll(() => { dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sb-event-')); });
+		afterAll(() => { fs.rmSync(dir, { recursive: true, force: true }); });
+
+		test.each(['pull_request', 'pull_request_target'])('%s uses the pull request head commit', (name) => {
+			const env = { GITHUB_REPOSITORY: 'acme/shop', GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: event(JSON.stringify({ pull_request: { head: { sha: HEAD } } })) };
+			expect(resolveStatusURL(env, SHA, noOrigin)).toBe(`https://api.github.com/repos/acme/shop/statuses/${HEAD}`);
+		});
+
+		test('push runs, and unreadable or odd event files, keep the checked-out commit', () => {
+			const good = event(JSON.stringify({ pull_request: { head: { sha: HEAD } } }));
+			for (const env of [
+				{ GITHUB_EVENT_NAME: 'push', GITHUB_EVENT_PATH: good },
+				{ GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: path.join(dir, 'missing.json') },
+				{ GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: event('not json') },
+				{ GITHUB_EVENT_NAME: 'pull_request', GITHUB_EVENT_PATH: event(JSON.stringify({ pull_request: { head: { sha: '../x' } } })) },
+				{ GITHUB_EVENT_NAME: 'pull_request' },
+			]) {
+				expect(resolveStatusURL({ GITHUB_REPOSITORY: 'acme/shop', ...env }, SHA, noOrigin)).toBe(STATUS);
+			}
+		});
 	});
 
 	test('GitLab CI on gitlab.com uses its project id, self-hosted sends nothing', () => {

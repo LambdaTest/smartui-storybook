@@ -1,4 +1,5 @@
 const cp = require('child_process');
+const fs = require('fs');
 
 const GITHUB_API = 'https://api.github.com';
 const GITLAB_API = 'https://gitlab.com/api/v4';
@@ -32,12 +33,23 @@ function originURL() {
     }
 }
 
+// On pull_request runs the checkout is a temporary merge commit, so the check must go on the pull request's head commit
+function pullRequestHeadSHA(env) {
+    if (!/^pull_request(_target)?$/.test(env.GITHUB_EVENT_NAME || '') || !env.GITHUB_EVENT_PATH) return '';
+    try {
+        const sha = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf-8')).pull_request.head.sha;
+        return /^[0-9a-f]{40}$/i.test(sha) ? sha : '';
+    } catch (error) {
+        return '';
+    }
+}
+
 function resolveStatusURL(env, sha, readOrigin = originURL) {
     if (env.GITHUB_URL) return env.GITHUB_URL;
     // Jenkins sets GIT_URL to the repository URL, not a status URL
     if (env.GIT_URL) return repoStatusURL(env.GIT_URL, sha) || (STATUS_URL.test(env.GIT_URL.trim()) ? env.GIT_URL.trim() : '');
     if (!sha) return '';
-    if (env.GITHUB_REPOSITORY) return `${GITHUB_API}/repos/${env.GITHUB_REPOSITORY}/statuses/${sha}`;
+    if (env.GITHUB_REPOSITORY) return `${GITHUB_API}/repos/${env.GITHUB_REPOSITORY}/statuses/${pullRequestHeadSHA(env) || sha}`;
     // The backend routes a URL to GitLab only when it contains "gitlab", so self-hosted GitLab is left out
     if (env.GITLAB_CI === 'true' && (env.CI_API_V4_URL || '').replace(/\/+$/, '') === GITLAB_API && env.CI_PROJECT_ID) return `${GITLAB_API}/projects/${env.CI_PROJECT_ID}/statuses/${sha}`;
     // Only in CI, so a local run never posts a status on an unpushed commit
