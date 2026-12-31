@@ -78,3 +78,37 @@ describe('normalizeStorybookUrl without a scheme', () => {
 		expect(normalizeStorybookUrl(input)).toBe(expected);
 	});
 });
+
+describe('validateProjectToken', () => {
+	const { httpClient } = require('./../commands/utils/httpClient');
+	const { validateProjectToken } = require('./../commands/utils/validate');
+	let log, exit, get, saved;
+	beforeEach(() => {
+		saved = process.env.PROJECT_TOKEN;
+		process.env.PROJECT_TOKEN = '1#2#p';
+		log = jest.spyOn(console, 'log').mockImplementation(() => {});
+		exit = jest.spyOn(process, 'exit').mockImplementation(() => { throw new Error('exit'); });
+		get = jest.spyOn(httpClient, 'get');
+	});
+	afterEach(() => { jest.restoreAllMocks(); process.env.PROJECT_TOKEN = saved; });
+	const logged = () => log.mock.calls.map(c => c.join(' '));
+
+	test('a valid token is validated', async () => {
+		get.mockResolvedValue({ status: 200, data: { status: 'Success', message: 'Project Token Successfully Verified' } });
+		await validateProjectToken({ env: 'stage' });
+		expect(logged()).toEqual(['[smartui] Project Token Validated']);
+		expect(exit).not.toHaveBeenCalled();
+	});
+
+	test.each([
+		[{ status: 'failure', message: 'Unable to verify projectToken' }],
+		[{}],
+		[undefined],
+	])('HTTP 200 without status Success is an invalid token: %j', async (data) => {
+		get.mockResolvedValue({ status: 200, data });
+		await expect(validateProjectToken({ env: 'stage' })).rejects.toThrow('exit');
+		expect(logged()).toContain('[smartui] Error: Invalid Project Token');
+		expect(logged()).not.toContain('[smartui] Project Token Validated');
+		expect(exit).toHaveBeenCalledWith(1);
+	});
+});
